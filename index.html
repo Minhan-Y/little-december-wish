@@ -32,7 +32,7 @@ button:disabled{opacity:.6;cursor:default}
 (function(){
   var f=document.getElementById('f'),pw=document.getElementById('pw'),go=document.getElementById('go'),msg=document.getElementById('msg');
   var bgm=window.__bgm=new Audio('music.mp3');bgm.loop=true;bgm.preload='auto';
-  var blob=fetch('site.bin?v=2',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('load');return r.arrayBuffer();});
+  var blob=fetch('site.bin?v=3',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('load');return r.arrayBuffer();});
   f.addEventListener('submit',async function(e){
     e.preventDefault();
     bgm.muted=true;try{var pp=bgm.play();if(pp&&pp.catch)pp.catch(function(){});}catch(_){}
