@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#08080b">
+<title>✦</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#07070a;color:#fff3e1;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;padding:16px}
+form{width:min(340px,100%);text-align:center}
+.star{font-size:34px;color:#e9c99c;margin-bottom:18px}
+p{color:#b5a99d;font-size:14px;letter-spacing:.08em;margin:0 0 22px}
+input{width:100%;padding:14px 16px;border-radius:999px;border:1px solid #b49d785c;background:#121115;color:#fff3e1;font:inherit;font-size:18px;text-align:center;letter-spacing:.3em;outline:none}
+input:focus{border-color:#e9c99c}
+button{margin-top:14px;width:100%;padding:13px;border-radius:999px;border:0;background:#e9c99c;color:#1a140d;font:inherit;font-size:15px;letter-spacing:.12em;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#msg{min-height:20px;margin-top:14px;font-size:13px;color:#e9a99c}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <div class="star">✦</div>
+  <p>请输入密码 · Enter password</p>
+  <input id="pw" type="password" inputmode="numeric" autofocus aria-label="Password">
+  <button id="go" type="submit">打开 · Open</button>
+  <div id="msg" role="status"></div>
+</form>
+<script>
+(function(){
+  var f=document.getElementById('f'),pw=document.getElementById('pw'),go=document.getElementById('go'),msg=document.getElementById('msg');
+  var blob=fetch('site.bin').then(function(r){if(!r.ok)throw new Error('load');return r.arrayBuffer();});
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();
+    go.disabled=true;msg.style.color='#b5a99d';msg.textContent='正在打开… Opening…';
+    try{
+      var buf=new Uint8Array(await blob);
+      var salt=buf.slice(4,20),iv=buf.slice(20,32),ct=buf.slice(32);
+      var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.value),'PBKDF2',false,['deriveKey']);
+      var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:1000000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      var html;
+      try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct));}
+      catch(_){msg.style.color='#e9a99c';msg.textContent='密码不对 · Wrong password';go.disabled=false;pw.select();return;}
+      document.open();document.write(html);document.close();
+    }catch(err){msg.style.color='#e9a99c';msg.textContent='加载失败，请刷新 · Could not load, please refresh';go.disabled=false;}
+  });
+})();
+</script>
+</body>
+</html>
