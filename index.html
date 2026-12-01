@@ -31,9 +31,11 @@ button:disabled{opacity:.6;cursor:default}
 <script>
 (function(){
   var f=document.getElementById('f'),pw=document.getElementById('pw'),go=document.getElementById('go'),msg=document.getElementById('msg');
-  var blob=fetch('site.bin?v=633558c',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('load');return r.arrayBuffer();});
+  var bgm=window.__bgm=new Audio('music.mp3');bgm.loop=true;bgm.preload='auto';
+  var blob=fetch('site.bin?v=2',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('load');return r.arrayBuffer();});
   f.addEventListener('submit',async function(e){
     e.preventDefault();
+    bgm.muted=true;try{var pp=bgm.play();if(pp&&pp.catch)pp.catch(function(){});}catch(_){}
     go.disabled=true;msg.style.color='#b5a99d';msg.textContent='正在打开… Opening…';
     try{
       var buf=new Uint8Array(await blob);
@@ -42,7 +44,8 @@ button:disabled{opacity:.6;cursor:default}
       var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:1000000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
       var html;
       try{html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct));}
-      catch(_){msg.style.color='#e9a99c';msg.textContent='密码不对 · Wrong password';go.disabled=false;pw.select();return;}
+      catch(_){bgm.pause();bgm.currentTime=0;msg.style.color='#e9a99c';msg.textContent='密码不对 · Wrong password';go.disabled=false;pw.select();return;}
+      try{bgm.currentTime=0;bgm.muted=false;var p2=bgm.play();if(p2&&p2.catch)p2.catch(function(){});}catch(_){}
       document.open();document.write(html);document.close();
     }catch(err){msg.style.color='#e9a99c';msg.textContent='加载失败，请刷新 · Could not load, please refresh';go.disabled=false;}
   });
